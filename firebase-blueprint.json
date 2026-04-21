@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "Movie": {
+      "title": "Movie",
+      "description": "Metadata for a translated movie available on the platform.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "vj": { "type": "string" },
+        "category": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["single", "series"] },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "vj", "category", "videoUrl", "type"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A record of a movie purchase or download request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "senderPhone": { "type": "string" },
+        "movieId": { "type": "string" },
+        "movieTitle": { "type": "string" },
+        "amount": { "type": "integer" },
+        "purchaseType": { "type": "string", "enum": ["single", "quarter_season", "half_season", "full_season"] },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "movieId", "amount", "status", "senderPhone"]
+    }
+  },
+  "firestore": {
+    "/movies/{movieId}": {
+      "schema": "Movie",
+      "description": "Global collection of movies uploaded by admin."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "User purchases and payment logs."
+    }
+  }
+}

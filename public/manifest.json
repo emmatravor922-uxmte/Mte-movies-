@@ -1,0 +1,46 @@
+{
+  "name": "Travor Movies",
+  "short_name": "Travor",
+  "description": "Watch VJ-translated movies offline with ease. High quality translated movies from legendary VJs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#f27d26",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/travor-icon-192/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://picsum.photos/seed/travor-icon-512/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://picsum.photos/seed/travor-mask-192/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://picsum.photos/seed/travor-mask-512/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["entertainment", "video"],
+  "screenshots": [
+    {
+      "src": "https://picsum.photos/seed/travor-screen-1/1080/1920",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "label": "Home Screen - Browse Movies"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Primitive Definition
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    
+    function isAdmin() { 
+      return isSignedIn() && (
+        request.auth.token.email == "tropfik2@gmail.com" || 
+        request.auth.token.email == "emmatravor922@gmail.com"
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Movie Entity ---
+    function isValidMovie(data) {
+      return data.keys().hasAll(['title', 'vj', 'category', 'videoUrl', 'type', 'createdAt']) &&
+             data.keys().size() <= 8 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.vj is string && data.vj.size() <= 100 &&
+             data.category is string && data.category.size() <= 50 &&
+             data.videoUrl is string && data.videoUrl.size() <= 1000 &&
+             data.type in ['single', 'series'] &&
+             data.createdAt == request.time &&
+             (data.get('thumbnailUrl', '') is string && data.get('thumbnailUrl', '').size() <= 1000) &&
+             (data.get('description', '') is string && data.get('description', '').size() <= 5000);
+    }
+
+    match /movies/{movieId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidMovie(incoming());
+      allow update: if isAdmin() && isValidMovie(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    // --- Order Entity ---
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'movieId', 'amount', 'status', 'createdAt', 'senderPhone', 'movieTitle']) &&
+             data.keys().size() <= 9 &&
+             data.userId == request.auth.uid &&
+             isValidId(data.movieId) &&
+             data.senderPhone is string && data.senderPhone.size() >= 10 && data.senderPhone.size() <= 15 &&
+             data.amount is int && data.amount >= 0 &&
+             data.status in ['pending', 'completed'] &&
+             data.createdAt == request.time &&
+             (data.get('userEmail', '') is string && data.get('userEmail', '').size() <= 256) &&
+             (data.get('purchaseType', '') is string && data.get('purchaseType', '') in ['single', 'quarter_season', 'half_season', 'full_season']);
+    }
+
+    match /orders/{orderId} {
+      // 8. Secure List Queries
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn() && isValidOrder(incoming()) && incoming().status == 'pending';
+      
+      allow update: if isAdmin() && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().status in ['pending', 'completed'] &&
+        (incoming().get('updatedAt', request.time) == request.time)
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // Supporting collection for VJs if needed (though not in blueprint, it's in existing rules)
+    match /vjs/{vjId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
